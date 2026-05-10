@@ -1,0 +1,422 @@
+[
+  {
+    "id": "INC-2024-002",
+    "employee_id": "EMP-1002",
+    "role": "Senior Developer",
+    "department": "Engineering",
+    "risk_score": 88,
+    "severity": "High",
+    "status": "Under Review",
+    "analyst": "R. Nair",
+    "last_activity": "2026-05-09T05:30:00Z",
+    "signals": [
+      "Large data export",
+      "USB device connected",
+      "Unknown location",
+      "Midnight login",
+      "Abnormal API calls",
+      "Unusual file access"
+    ],
+    "signal_count": 6,
+    "timeline": [
+      {
+        "time": "2026-05-08 23:00",
+        "level": "warn",
+        "event": "USB mass storage connected",
+        "detail": "Device ID: VID_0781 / Kingston 128GB"
+      },
+      {
+        "time": "2026-05-08 23:34",
+        "level": "critical",
+        "event": "Bulk data export — 14.2 GB",
+        "detail": "Exported to external S3 bucket"
+      },
+      {
+        "time": "2026-05-09 00:10",
+        "level": "warn",
+        "event": "Anomalous API call pattern",
+        "detail": "1,240 API calls in 4 min"
+      },
+      {
+        "time": "2026-05-09 01:05",
+        "level": "warn",
+        "event": "Login from unknown location",
+        "detail": "IP geo: Singapore"
+      }
+    ],
+    "breakdown": {
+      "Data Exfiltration": 36,
+      "API Anomaly": 22,
+      "Device Risk": 18,
+      "Location Anomaly": 12
+    },
+    "peer": {
+      "avg_score": 22,
+      "deviation": "+300%",
+      "login_hours": "23:00 avg vs 09:30 peer",
+      "data_vol": "14.2 GB vs 210 MB peer avg",
+      "failed_auths": 0
+    },
+    "device": {
+      "hostname": "DEVWS-1002-LX",
+      "os": "Ubuntu 22.04",
+      "ip": "10.14.2.88",
+      "location": "Anomalous — Singapore",
+      "vpn": "No VPN",
+      "last_seen": "2026-05-09 02:12"
+    },
+    "notes": [
+      {
+        "analyst": "R. Nair",
+        "time": "2026-05-09 05:30",
+        "body": "Coordinating with DevOps to isolate endpoint."
+      }
+    ],
+    "audit": [
+      {
+        "time": "2026-05-09 05:30",
+        "actor": "R. Nair",
+        "action": "Added investigation note"
+      },
+      {
+        "time": "2026-05-08 23:35",
+        "actor": "System",
+        "action": "Incident created automatically"
+      }
+    ]
+  },
+  {
+    "id": "INC-2024-003",
+    "employee_id": "EMP-1004",
+    "role": "Finance Analyst",
+    "department": "Finance",
+    "risk_score": 58,
+    "severity": "Medium",
+    "status": "Open",
+    "analyst": "K. Patel",
+    "last_activity": "2026-05-09T03:10:00Z",
+    "signals": [
+      "Failed logins >3",
+      "Abnormal downloads"
+    ],
+    "signal_count": 2,
+    "timeline": [
+      {
+        "time": "2026-05-08 22:05",
+        "level": "warn",
+        "event": "4 consecutive failed logins",
+        "detail": "Finance ERP portal"
+      },
+      {
+        "time": "2026-05-08 22:40",
+        "level": "warn",
+        "event": "Abnormal download volume",
+        "detail": "380 MB — 6× role baseline"
+      }
+    ],
+    "breakdown": {
+      "Auth Anomaly": 30,
+      "Data Volume": 20,
+      "Time Anomaly": 8,
+      "Behaviour Drift": 0
+    },
+    "peer": {
+      "avg_score": 19,
+      "deviation": "+205%",
+      "login_hours": "22:05 avg vs 09:15 peer",
+      "data_vol": "380 MB vs 60 MB peer avg",
+      "failed_auths": 4
+    },
+    "device": {
+      "hostname": "FIN-WS-1004",
+      "os": "Windows 11 Pro",
+      "ip": "10.0.4.55",
+      "location": "HQ — Floor 3, Finance",
+      "vpn": "Corporate VPN",
+      "last_seen": "2026-05-09 03:12"
+    },
+    "notes": [],
+    "audit": [
+      {
+        "time": "2026-05-09 03:10",
+        "actor": "System",
+        "action": "Incident created automatically"
+      }
+    ]
+  },
+  {
+    "id": "INC-2024-004",
+    "employee_id": "EMP-1006",
+    "role": "HR Manager",
+    "department": "HR",
+    "risk_score": 48,
+    "severity": "Medium",
+    "status": "Open",
+    "analyst": "M. Joshi",
+    "last_activity": "2026-05-08T18:45:00Z",
+    "signals": [
+      "USB device connected",
+      "Unusual file access"
+    ],
+    "signal_count": 2,
+    "timeline": [
+      {
+        "time": "2026-05-08 09:00",
+        "level": "warn",
+        "event": "Accessed 190 personnel files",
+        "detail": "Normal baseline: ~12 files/day"
+      },
+      {
+        "time": "2026-05-08 09:45",
+        "level": "warn",
+        "event": "USB device connected",
+        "detail": "Unregistered device"
+      },
+      {
+        "time": "2026-05-08 11:30",
+        "level": "normal",
+        "event": "SharePoint bulk download",
+        "detail": "210 MB of confidential HR documents"
+      }
+    ],
+    "breakdown": {
+      "Access Anomaly": 24,
+      "Device Risk": 16,
+      "Data Volume": 8,
+      "Behaviour Drift": 0
+    },
+    "peer": {
+      "avg_score": 15,
+      "deviation": "+220%",
+      "login_hours": "09:00 avg vs 09:15 peer",
+      "data_vol": "210 MB vs 55 MB peer avg",
+      "failed_auths": 0
+    },
+    "device": {
+      "hostname": "HR-WS-1006",
+      "os": "macOS Ventura",
+      "ip": "10.0.6.12",
+      "location": "HQ — Floor 5, HR",
+      "vpn": "Not connected",
+      "last_seen": "2026-05-08 11:35"
+    },
+    "notes": [
+      {
+        "analyst": "M. Joshi",
+        "time": "2026-05-08 19:00",
+        "body": "Reviewing SharePoint audit trail."
+      }
+    ],
+    "audit": [
+      {
+        "time": "2026-05-08 19:00",
+        "actor": "M. Joshi",
+        "action": "Added investigation note"
+      },
+      {
+        "time": "2026-05-08 18:46",
+        "actor": "System",
+        "action": "Incident created automatically"
+      }
+    ]
+  },
+  {
+    "id": "INC-2024-005",
+    "employee_id": "EMP-1007",
+    "role": "Legal Associate",
+    "department": "Legal",
+    "risk_score": 22,
+    "severity": "Low",
+    "status": "Closed",
+    "analyst": "A. Sharma",
+    "last_activity": "2026-05-07T14:00:00Z",
+    "signals": [
+      "USB device connected",
+      "After-hours login"
+    ],
+    "signal_count": 2,
+    "timeline": [
+      {
+        "time": "2026-05-07 18:30",
+        "level": "normal",
+        "event": "USB device connected",
+        "detail": "Approved device on allowlist"
+      },
+      {
+        "time": "2026-05-07 19:05",
+        "level": "normal",
+        "event": "After-hours login",
+        "detail": "Pre-approved leave-return notice"
+      }
+    ],
+    "breakdown": {
+      "Device Risk": 12,
+      "Time Anomaly": 10,
+      "Access Anomaly": 0,
+      "Data Volume": 0
+    },
+    "peer": {
+      "avg_score": 16,
+      "deviation": "+38%",
+      "login_hours": "18:30 avg vs 09:30 peer",
+      "data_vol": "12 MB vs 30 MB peer avg",
+      "failed_auths": 0
+    },
+    "device": {
+      "hostname": "LEG-WS-1007",
+      "os": "Windows 10",
+      "ip": "10.0.8.22",
+      "location": "HQ — Floor 2, Legal",
+      "vpn": "Corporate VPN",
+      "last_seen": "2026-05-07 19:10"
+    },
+    "notes": [
+      {
+        "analyst": "A. Sharma",
+        "time": "2026-05-07 14:00",
+        "body": "Closing as false positive."
+      }
+    ],
+    "audit": [
+      {
+        "time": "2026-05-07 14:00",
+        "actor": "A. Sharma",
+        "action": "Closed incident — false positive confirmed"
+      },
+      {
+        "time": "2026-05-07 19:06",
+        "actor": "System",
+        "action": "Incident created automatically"
+      }
+    ]
+  },
+  {
+    "id": "INC-2024-006",
+    "employee_id": "EMP-1010",
+    "role": "DevOps Engineer",
+    "department": "Engineering",
+    "risk_score": 76,
+    "severity": "High",
+    "status": "Open",
+    "analyst": "System",
+    "last_activity": "2026-05-10T01:15:00Z",
+    "signals": [
+      "Privilege escalation",
+      "Multiple failed logins"
+    ],
+    "signal_count": 2,
+    "timeline": [
+      {
+        "time": "2026-05-10 01:10",
+        "level": "warn",
+        "event": "4 consecutive failed logins",
+        "detail": "Production AWS console"
+      },
+      {
+        "time": "2026-05-10 01:15",
+        "level": "critical",
+        "event": "Privilege escalation detected",
+        "detail": "IAM role change to AdministratorAccess"
+      }
+    ],
+    "breakdown": {
+      "Access Anomaly": 40,
+      "Privilege Abuse": 36,
+      "Network Risk": 0,
+      "Time Anomaly": 0
+    },
+    "peer": {
+      "avg_score": 25,
+      "deviation": "+204%",
+      "login_hours": "01:10 avg vs 10:00 peer",
+      "data_vol": "20 MB vs 300 MB peer avg",
+      "failed_auths": 4
+    },
+    "device": {
+      "hostname": "DEVOPS-MBP-10",
+      "os": "macOS Sonoma",
+      "ip": "192.168.1.104",
+      "location": "Remote — Seattle, WA",
+      "vpn": "Corporate VPN",
+      "last_seen": "2026-05-10 01:16"
+    },
+    "notes": [],
+    "audit": [
+      {
+        "time": "2026-05-10 01:15",
+        "actor": "System",
+        "action": "Incident created automatically"
+      }
+    ]
+  },
+  {
+    "id": "INC-2024-007",
+    "employee_id": "EMP-1012",
+    "role": "Marketing Manager",
+    "department": "Marketing",
+    "risk_score": 62,
+    "severity": "Medium",
+    "status": "Under Review",
+    "analyst": "M. Joshi",
+    "last_activity": "2026-05-10T05:40:00Z",
+    "signals": [
+      "Unauthorized website access",
+      "Bulk file activity"
+    ],
+    "signal_count": 2,
+    "timeline": [
+      {
+        "time": "2026-05-10 05:30",
+        "level": "warn",
+        "event": "Unauthorized website access",
+        "detail": "Visited known torrenting domain"
+      },
+      {
+        "time": "2026-05-10 05:40",
+        "level": "warn",
+        "event": "Bulk file activity",
+        "detail": "Copied 500+ files to external drive"
+      }
+    ],
+    "breakdown": {
+      "Device Risk": 30,
+      "Network Risk": 20,
+      "Data Volume": 12,
+      "Behaviour Drift": 0
+    },
+    "peer": {
+      "avg_score": 12,
+      "deviation": "+416%",
+      "login_hours": "05:30 avg vs 09:00 peer",
+      "data_vol": "850 MB vs 40 MB peer avg",
+      "failed_auths": 0
+    },
+    "device": {
+      "hostname": "MKTG-WS-12",
+      "os": "Windows 11 Pro",
+      "ip": "10.0.5.44",
+      "location": "HQ — Floor 4, Marketing",
+      "vpn": "Corporate VPN",
+      "last_seen": "2026-05-10 05:45"
+    },
+    "notes": [
+      {
+        "analyst": "M. Joshi",
+        "time": "2026-05-10 06:00",
+        "body": "Investigating potential IP theft or accidental backup."
+      }
+    ],
+    "audit": [
+      {
+        "time": "2026-05-10 06:00",
+        "actor": "M. Joshi",
+        "action": "Added investigation note"
+      },
+      {
+        "time": "2026-05-10 05:41",
+        "actor": "System",
+        "action": "Incident created automatically"
+      }
+    ]
+  }
+]

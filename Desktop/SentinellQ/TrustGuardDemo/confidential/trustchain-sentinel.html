@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TrustChain Sentinel — Public Fund Tracking</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F8FAFC;
+    --surface: #FFFFFF;
+    --primary: #2563EB;
+    --primary-light: #EFF6FF;
+    --primary-dark: #1D4ED8;
+    --accent: #EF4444;
+    --accent-light: #FEF2F2;
+    --text: #0F172A;
+    --text-secondary: #64748B;
+    --border: #E2E8F0;
+    --success: #10B981;
+    --warning: #F59E0B;
+    --shadow-sm: 0 1px 3px rgba(15,23,42,0.06), 0 1px 2px rgba(15,23,42,0.04);
+    --shadow-md: 0 4px 16px rgba(15,23,42,0.08), 0 2px 6px rgba(15,23,42,0.04);
+    --shadow-lg: 0 12px 40px rgba(15,23,42,0.10), 0 4px 12px rgba(15,23,42,0.06);
+    --radius-sm: 10px;
+    --radius: 16px;
+    --radius-lg: 24px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    font-size: 15px;
+    overflow-x: hidden;
+  }
+
+  /* ─── NAVBAR ─────────────────────────────────────────── */
+  .navbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    background: rgba(248,250,252,0.85);
+    border-bottom: 1px solid rgba(226,232,240,0.7);
+    padding: 0 48px;
+    height: 64px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .nav-brand {
+    display: flex; align-items: center; gap: 10px;
+    font-family: 'Playfair Display', serif;
+    font-weight: 700; font-size: 17px; color: var(--text);
+    text-decoration: none; letter-spacing: -0.3px;
+  }
+  .nav-brand-icon {
+    width: 32px; height: 32px;
+    background: var(--primary);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 14px; font-weight: 700;
+  }
+  .nav-links { display: flex; gap: 32px; align-items: center; }
+  .nav-links a {
+    text-decoration: none; color: var(--text-secondary);
+    font-size: 14px; font-weight: 500;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--text); }
+  .nav-cta {
+    display: flex; gap: 12px; align-items: center;
+  }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500; font-size: 14px;
+    padding: 10px 20px; border-radius: 10px;
+    cursor: pointer; border: none;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    letter-spacing: -0.1px;
+  }
+  .btn-primary {
+    background: var(--primary); color: white;
+    box-shadow: 0 2px 8px rgba(37,99,235,0.25);
+  }
+  .btn-primary:hover {
+    background: var(--primary-dark);
+    box-shadow: 0 4px 16px rgba(37,99,235,0.35);
+    transform: translateY(-1px);
+  }
+  .btn-outline {
+    background: transparent; color: var(--text);
+    border: 1.5px solid var(--border);
+  }
+  .btn-outline:hover {
+    border-color: var(--primary); color: var(--primary);
+    background: var(--primary-light);
+  }
+  .btn-danger {
+    background: var(--accent); color: white;
+    box-shadow: 0 2px 8px rgba(239,68,68,0.25);
+  }
+  .btn-danger:hover {
+    background: #DC2626;
+    box-shadow: 0 4px 16px rgba(239,68,68,0.40);
+    transform: translateY(-1px);
+  }
+  .btn-lg { padding: 14px 28px; font-size: 15px; border-radius: 12px; }
+
+  /* ─── SECTIONS ───────────────────────────────────────── */
+  section { padding: 100px 48px; max-width: 1280px; margin: 0 auto; }
+  .section-label {
+    font-size: 11px; font-weight: 600; letter-spacing: 1.5px;
+    text-transform: uppercase; color: var(--primary);
+    margin-bottom: 16px; display: block;
+  }
+
+  /* ─── PAGE 1: HERO ───────────────────────────────────── */
+  .hero-section {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    text-align: center;
+    padding: 120px 48px 80px;
+    position: relative;
+    overflow: hidden;
+    max-width: 100%;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(226,232,240,0.4) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(226,232,240,0.4) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+  }
+  .hero-bg::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 70% 60% at 50% 40%, rgba(248,250,252,0) 0%, #F8FAFC 75%);
+  }
+  .hero-content { position: relative; z-index: 1; max-width: 780px; }
+  .hero-eyebrow {
+    font-family: 'Playfair Display', serif;
+    font-style: italic; font-size: 20px;
+    color: var(--text-secondary); margin-bottom: 24px;
+    animation: fadeUp 0.8s ease both;
+  }
+  .hero-headline {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(48px, 7vw, 80px);
+    font-weight: 900; line-height: 1.05;
+    letter-spacing: -2px; color: var(--text);
+    margin-bottom: 24px;
+    animation: fadeUp 0.8s 0.1s ease both;
+  }
+  .hero-headline .highlight {
+    color: var(--accent);
+    position: relative;
+  }
+  .hero-subtext {
+    font-size: 18px; color: var(--text-secondary);
+    font-weight: 300; max-width: 520px; margin: 0 auto 40px;
+    line-height: 1.7;
+    animation: fadeUp 0.8s 0.2s ease both;
+  }
+  .hero-actions {
+    display: flex; gap: 14px; justify-content: center; flex-wrap: wrap;
+    animation: fadeUp 0.8s 0.3s ease both;
+  }
+  .hero-badges {
+    display: flex; gap: 24px; justify-content: center;
+    margin-top: 64px; flex-wrap: wrap;
+    animation: fadeUp 0.8s 0.4s ease both;
+  }
+  .hero-badge {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; color: var(--text-secondary);
+    font-weight: 500;
+  }
+  .hero-badge-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--success);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(1.3); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── PAGE 4: STATS ──────────────────────────────────── */
+  .stats-section { padding: 80px 48px; max-width: 1280px; margin: 0 auto; }
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px 28px;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.25s ease;
+  }
+  .stat-card:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+    border-color: rgba(37,99,235,0.15);
+  }
+  .stat-icon {
+    width: 40px; height: 40px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 20px; font-size: 18px;
+  }
+  .stat-icon.blue { background: var(--primary-light); }
+  .stat-icon.green { background: #ECFDF5; }
+  .stat-icon.red { background: var(--accent-light); }
+  .stat-icon.yellow { background: #FFFBEB; }
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px; font-weight: 700; color: var(--text);
+    line-height: 1; margin-bottom: 8px; letter-spacing: -1px;
+  }
+  .stat-label { font-size: 13px; color: var(--text-secondary); font-weight: 500; }
+
+  /* ─── PAGE 2: SIMULATION DASHBOARD ──────────────────── */
+  .dashboard-section { padding: 100px 48px; max-width: 1280px; margin: 0 auto; }
+  .dashboard-header { margin-bottom: 40px; }
+  .dashboard-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 24px;
+  }
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+  }
+  .panel-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .panel-title {
+    font-size: 14px; font-weight: 600; color: var(--text);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .panel-badge {
+    padding: 3px 10px; border-radius: 20px;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.3px;
+  }
+  .badge-green { background: #ECFDF5; color: #059669; }
+  .badge-yellow { background: #FFFBEB; color: #D97706; }
+  .badge-red { background: var(--accent-light); color: var(--accent); }
+  .badge-blue { background: var(--primary-light); color: var(--primary); }
+  .panel-body { padding: 20px 24px; }
+  .tx-list { display: flex; flex-direction: column; gap: 12px; }
+  .tx-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    transition: all 0.2s ease;
+    cursor: default;
+  }
+  .tx-card:hover { border-color: rgba(37,99,235,0.2); box-shadow: var(--shadow-sm); }
+  .tx-card.suspicious { border-color: #F59E0B; background: #FFFBEB; }
+  .tx-card.fraud { border-color: var(--accent); background: var(--accent-light); animation: shake 0.4s ease; }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-4px); }
+    40%, 80% { transform: translateX(4px); }
+  }
+  .tx-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+  .tx-amount { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; color: var(--text); }
+  .tx-time { font-size: 11px; color: var(--text-secondary); font-family: 'DM Mono', monospace; }
+  .tx-flow { font-size: 12px; color: var(--text-secondary); font-family: 'DM Mono', monospace; }
+  .tx-arrow { color: var(--primary); font-weight: 600; }
+
+  /* Detection panel */
+  .status-grid { display: flex; flex-direction: column; gap: 12px; }
+  .status-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    transition: all 0.3s ease;
+  }
+  .status-label { font-size: 13px; font-weight: 500; color: var(--text); }
+  .status-val { font-size: 12px; font-family: 'DM Mono', monospace; color: var(--text-secondary); }
+
+  .fraud-alert {
+    background: var(--accent-light);
+    border: 1.5px solid #FECACA;
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    margin-top: 12px;
+    animation: alertIn 0.4s ease both;
+    display: none;
+  }
+  .fraud-alert.visible { display: block; }
+  @keyframes alertIn {
+    from { opacity: 0; transform: scale(0.97); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  .fraud-alert-title {
+    font-size: 15px; font-weight: 700; color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .fraud-alert-desc { font-size: 12px; color: #7F1D1D; line-height: 1.5; }
+
+  /* ─── PAGE 3: ATTACK SIMULATOR ───────────────────────── */
+  .simulator-section { padding: 100px 48px; max-width: 1280px; margin: 0 auto; }
+  .simulator-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    max-width: 800px;
+    margin: 0 auto;
+  }
+  .sim-header {
+    padding: 24px 32px;
+    border-bottom: 1px solid var(--border);
+    background: #FAFBFC;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .sim-indicator {
+    width: 8px; height: 8px; border-radius: 50%; background: var(--success);
+    animation: pulse 2s infinite;
+  }
+  .sim-title { font-size: 13px; font-weight: 600; color: var(--text); }
+  .sim-subtitle { font-size: 12px; color: var(--text-secondary); margin-left: auto; font-family: 'DM Mono', monospace; }
+  .sim-body { padding: 32px; }
+  .attack-options {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 32px;
+  }
+  .attack-option {
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex; align-items: flex-start; gap: 14px;
+  }
+  .attack-option:hover { border-color: var(--accent); background: var(--accent-light); }
+  .attack-option.selected { border-color: var(--accent); background: var(--accent-light); }
+  .attack-checkbox {
+    width: 20px; height: 20px; border-radius: 6px;
+    border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; margin-top: 2px;
+    transition: all 0.2s;
+    font-size: 11px; color: white;
+  }
+  .attack-option.selected .attack-checkbox {
+    background: var(--accent); border-color: var(--accent);
+  }
+  .attack-info { flex: 1; }
+  .attack-name { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .attack-desc { font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+  .sim-footer {
+    border-top: 1px solid var(--border);
+    padding: 24px 32px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .sim-status-text { font-size: 13px; color: var(--text-secondary); }
+  .sim-status-text span { font-weight: 600; color: var(--text); }
+
+  /* ─── PAGE 5: HOW IT WORKS ───────────────────────────── */
+  .how-section { padding: 100px 48px; max-width: 1280px; margin: 0 auto; }
+  .how-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 0;
+    position: relative;
+  }
+  .how-connector {
+    position: absolute; top: 44px; left: 22%; right: 22%;
+    height: 1px; background: var(--border);
+    z-index: 0;
+  }
+  .how-connector::before, .how-connector::after {
+    content: ''; position: absolute;
+    width: 30%; height: 1px; background: var(--border);
+  }
+  .how-card {
+    padding: 40px 32px;
+    position: relative; z-index: 1; text-align: center;
+  }
+  .how-card:not(:last-child)::after {
+    content: ''; position: absolute;
+    top: 44px; right: 0;
+    width: 1px; height: 60px;
+    background: linear-gradient(transparent, var(--border), transparent);
+    transform: translateX(50%);
+  }
+  .step-num {
+    width: 48px; height: 48px; border-radius: 50%;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 20px; font-weight: 700; color: var(--primary);
+    margin: 0 auto 24px; box-shadow: var(--shadow-sm);
+  }
+  .step-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px; font-weight: 600; color: var(--text);
+    margin-bottom: 12px; line-height: 1.3;
+  }
+  .step-desc { font-size: 13px; color: var(--text-secondary); line-height: 1.7; }
+
+  /* ─── PAGE 6: FEATURES ───────────────────────────────── */
+  .features-section { padding: 100px 48px; max-width: 1280px; margin: 0 auto; }
+  .features-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
+  }
+  .feature-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px 24px;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.25s ease;
+  }
+  .feature-card:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-3px);
+    border-color: rgba(37,99,235,0.12);
+  }
+  .feature-icon {
+    width: 44px; height: 44px; border-radius: 12px;
+    background: var(--primary-light);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; margin-bottom: 20px;
+  }
+  .feature-title {
+    font-size: 15px; font-weight: 600; color: var(--text);
+    margin-bottom: 8px;
+  }
+  .feature-desc { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+
+  /* ─── PAGE 7: ROLES ──────────────────────────────────── */
+  .roles-section { padding: 100px 48px; max-width: 1280px; margin: 0 auto; background: var(--surface); }
+  .roles-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px;
+  }
+  .role-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px 24px;
+    text-align: center;
+    transition: all 0.25s ease;
+    cursor: default;
+  }
+  .role-card:hover {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.06);
+    transform: translateY(-2px);
+  }
+  .role-icon {
+    font-size: 28px; margin-bottom: 16px;
+    display: block;
+  }
+  .role-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px; font-weight: 600; color: var(--text);
+    margin-bottom: 8px;
+  }
+  .role-desc { font-size: 12px; color: var(--text-secondary); line-height: 1.6; }
+  .role-tag {
+    display: inline-block; margin-top: 16px;
+    padding: 4px 12px; border-radius: 20px;
+    font-size: 11px; font-weight: 600;
+    background: var(--primary-light); color: var(--primary);
+  }
+
+  /* ─── SECTION HEADERS ────────────────────────────────── */
+  .section-header { margin-bottom: 64px; }
+  .section-header.centered { text-align: center; }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(32px, 4vw, 48px);
+    font-weight: 700; color: var(--text);
+    line-height: 1.15; letter-spacing: -1px;
+    margin-bottom: 16px;
+  }
+  .section-sub {
+    font-size: 16px; color: var(--text-secondary);
+    font-weight: 300; max-width: 520px;
+    line-height: 1.7;
+  }
+  .section-header.centered .section-sub { margin: 0 auto; }
+
+  /* ─── DIVIDER ─────────────────────────────────────────── */
+  .divider { height: 1px; background: var(--border); margin: 0 48px; }
+
+  /* ─── FOOTER ─────────────────────────────────────────── */
+  footer {
+    padding: 64px 48px 48px;
+    max-width: 1280px; margin: 0 auto;
+  }
+  .footer-top {
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 48px;
+    padding-bottom: 48px;
+    border-bottom: 1px solid var(--border);
+  }
+  .footer-brand {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px; font-weight: 700; color: var(--text);
+    margin-bottom: 12px;
+  }
+  .footer-tagline { font-size: 13px; color: var(--text-secondary); line-height: 1.7; max-width: 240px; }
+  .footer-col-title {
+    font-size: 12px; font-weight: 600; color: var(--text);
+    text-transform: uppercase; letter-spacing: 1px; margin-bottom: 20px;
+  }
+  .footer-links { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .footer-links a {
+    font-size: 13px; color: var(--text-secondary);
+    text-decoration: none; transition: color 0.2s;
+  }
+  .footer-links a:hover { color: var(--primary); }
+  .footer-bottom {
+    padding-top: 32px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .footer-copy { font-size: 12px; color: var(--text-secondary); }
+  .footer-meta { font-size: 12px; color: var(--text-secondary); font-family: 'DM Mono', monospace; }
+
+  /* ─── ATTACK STATE ───────────────────────────────────── */
+  .attack-active .navbar { background: rgba(254,242,242,0.90); border-color: rgba(252,165,165,0.5); }
+  .attack-active .tx-card:nth-child(2) { border-color: var(--accent); background: var(--accent-light); animation: shake 0.4s ease; }
+  .attack-active .tx-card:nth-child(3) { border-color: #F59E0B; background: #FFFBEB; }
+  .attack-active .fraud-alert { display: block; }
+
+  /* ─── RESPONSIVE ADJUSTMENTS ─────────────────────────── */
+  @media (max-width: 900px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .dashboard-grid { grid-template-columns: 1fr; }
+    .features-grid { grid-template-columns: repeat(2, 1fr); }
+    .roles-grid { grid-template-columns: repeat(2, 1fr); }
+    .how-grid { grid-template-columns: 1fr; }
+    .attack-options { grid-template-columns: 1fr; }
+    .footer-top { grid-template-columns: 1fr 1fr; }
+    .navbar { padding: 0 24px; }
+    section { padding: 80px 24px; }
+  }
+
+  /* Live dot animation */
+  .live-dot {
+    display: inline-block;
+    width: 7px; height: 7px;
+    border-radius: 50%; background: var(--success);
+    margin-right: 6px;
+    animation: pulse 1.5s infinite;
+  }
+  
+  /* Subtle separator */
+  .sep { display: inline-block; width: 1px; height: 12px; background: var(--border); margin: 0 12px; vertical-align: middle; }
+</style>
+</head>
+<body>
+
+<!-- ── NAVBAR ─────────────────────────────────────────── -->
+<nav class="navbar" id="navbar">
+  <a href="#hero" class="nav-brand">
+    <div class="nav-brand-icon">TC</div>
+    TrustChain Sentinel
+  </a>
+  <div class="nav-links">
+    <a href="#simulation">Simulation</a>
+    <a href="#simulator">Attack Lab</a>
+    <a href="#features">Features</a>
+    <a href="#roles">Roles</a>
+  </div>
+  <div class="nav-cta">
+    <a href="#simulator" class="btn btn-outline">Documentation</a>
+    <a href="#simulation" class="btn btn-primary">Launch Dashboard</a>
+  </div>
+</nav>
+
+<!-- ── PAGE 1: HERO ────────────────────────────────────── -->
+<div class="hero-section" id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">Public funds.</p>
+    <h1 class="hero-headline">
+      Cryptographic trust.<br>
+      <span class="highlight">Attack tested.</span>
+    </h1>
+    <p class="hero-subtext">Track every transaction. Simulate attacks. Detect fraud instantly. Built for public accountability at scale.</p>
+    <div class="hero-actions">
+      <a href="#simulator" class="btn btn-primary btn-lg" id="runSimBtn">
+        <span>⚡</span> Run Simulation
+      </a>
+      <a href="#simulation" class="btn btn-outline btn-lg">View Dashboard</a>
+    </div>
+    <div class="hero-badges">
+      <span class="hero-badge"><span class="hero-badge-dot"></span> Live Monitoring Active</span>
+      <span class="sep"></span>
+      <span class="hero-badge">🔐 SHA-256 Verified</span>
+      <span class="sep"></span>
+      <span class="hero-badge">🌐 Polygon Testnet</span>
+      <span class="sep"></span>
+      <span class="hero-badge">99.9% Detection Rate</span>
+    </div>
+  </div>
+</div>
+
+<!-- ── PAGE 4: STATS (placed high for impact) ────────── -->
+<div class="stats-section" id="stats">
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon blue">₹</div>
+      <div class="stat-num">₹2.4B+</div>
+      <div class="stat-label">Total Funds Tracked</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon green">📂</div>
+      <div class="stat-num">340+</div>
+      <div class="stat-label">Active Projects</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon blue">🛡</div>
+      <div class="stat-num">99.9%</div>
+      <div class="stat-label">Fraud Detection Rate</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon yellow">⏳</div>
+      <div class="stat-num" id="pendingCount">18</div>
+      <div class="stat-label">Pending Approvals</div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ── PAGE 2: LIVE SIMULATION DASHBOARD ─────────────── -->
+<div class="dashboard-section" id="simulation">
+  <div class="dashboard-header section-header">
+    <span class="section-label"><span class="live-dot"></span>Live Feed</span>
+    <h2 class="section-title">Simulation Dashboard</h2>
+    <p class="section-sub">Real-time transaction monitoring with cryptographic verification and anomaly detection.</p>
+  </div>
+
+  <div class="dashboard-grid">
+    <!-- LEFT: Transaction Feed -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <span class="live-dot"></span>
+          Transaction Feed
+        </div>
+        <span class="panel-badge badge-blue" id="txCount">3 transactions</span>
+      </div>
+      <div class="panel-body">
+        <div class="tx-list" id="txList">
+          <div class="tx-card" id="tx1">
+            <div class="tx-top">
+              <div class="tx-amount">₹84,50,000</div>
+              <div class="tx-time">14:32:07 · Block #8821</div>
+            </div>
+            <div class="tx-flow">
+              MoRD-2024 <span class="tx-arrow">→</span> Infra Pvt Ltd
+            </div>
+          </div>
+          <div class="tx-card" id="tx2">
+            <div class="tx-top">
+              <div class="tx-amount">₹12,00,000</div>
+              <div class="tx-time">14:31:55 · Block #8820</div>
+            </div>
+            <div class="tx-flow">
+              NRHM-KA <span class="tx-arrow">→</span> MedSupply Co.
+            </div>
+          </div>
+          <div class="tx-card" id="tx3">
+            <div class="tx-top">
+              <div class="tx-amount">₹5,75,000</div>
+              <div class="tx-time">14:31:40 · Block #8819</div>
+            </div>
+            <div class="tx-flow">
+              PMAY-G <span class="tx-arrow">→</span> BuildRight Ltd
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Detection Engine -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">🔍 Detection Engine</div>
+        <span class="panel-badge badge-green" id="systemBadge">System Normal</span>
+      </div>
+      <div class="panel-body">
+        <div class="status-grid">
+          <div class="status-item" id="stat-hash">
+            <div>
+              <div class="status-label">Hash Integrity</div>
+              <div class="status-val">sha256:verified</div>
+            </div>
+            <span class="panel-badge badge-green">✓ Valid</span>
+          </div>
+          <div class="status-item" id="stat-dup">
+            <div>
+              <div class="status-label">Duplicate Check</div>
+              <div class="status-val">0 duplicates found</div>
+            </div>
+            <span class="panel-badge badge-green" id="dupBadge">✓ Clear</span>
+          </div>
+          <div class="status-item" id="stat-amount">
+            <div>
+              <div class="status-label">Amount Threshold</div>
+              <div class="status-val">within limits</div>
+            </div>
+            <span class="panel-badge badge-green" id="amtBadge">✓ Normal</span>
+          </div>
+          <div class="status-item" id="stat-rate">
+            <div>
+              <div class="status-label">Transaction Rate</div>
+              <div class="status-val">2.1 tx/min · normal</div>
+            </div>
+            <span class="panel-badge badge-green" id="rateBadge">✓ Normal</span>
+          </div>
+          <div class="status-item" id="stat-wallet">
+            <div>
+              <div class="status-label">Wallet Verification</div>
+              <div class="status-val">KYC verified</div>
+            </div>
+            <span class="panel-badge badge-green" id="walletBadge">✓ Verified</span>
+          </div>
+        </div>
+
+        <div class="fraud-alert" id="fraudAlert">
+          <div class="fraud-alert-title">🚨 Fraud Detected</div>
+          <div class="fraud-alert-desc" id="fraudDesc">
+            Duplicate transaction / abnormal amount flagged by AI anomaly detector. Transaction #TX-8820 marked for review. Smart contract disbursement paused.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ── PAGE 3: ATTACK SIMULATOR ──────────────────────── -->
+<div class="simulator-section" id="simulator">
+  <div class="section-header centered">
+    <span class="section-label">⚔️ Attack Lab</span>
+    <h2 class="section-title">Attack Simulator Panel</h2>
+    <p class="section-sub">Simulate real-world fraud vectors to validate detection coverage.</p>
+  </div>
+
+  <div class="simulator-panel">
+    <div class="sim-header">
+      <div class="sim-indicator" id="simIndicator"></div>
+      <div class="sim-title">Sentinel Attack Console v1.0</div>
+      <div class="sim-subtitle" id="simStatusText">STANDBY · 0 vectors loaded</div>
+    </div>
+    <div class="sim-body">
+      <div class="attack-options">
+        <div class="attack-option" id="opt1" onclick="toggleAttack('opt1', 'dup')">
+          <div class="attack-checkbox" id="chk1"></div>
+          <div class="attack-info">
+            <div class="attack-name">Duplicate Transaction</div>
+            <div class="attack-desc">Replays a previously approved transaction with the same hash to test deduplication logic.</div>
+          </div>
+        </div>
+        <div class="attack-option" id="opt2" onclick="toggleAttack('opt2', 'amt')">
+          <div class="attack-checkbox" id="chk2"></div>
+          <div class="attack-info">
+            <div class="attack-name">Inflate Amount</div>
+            <div class="attack-desc">Modifies disbursement amount beyond approved budget limits to trigger threshold alerts.</div>
+          </div>
+        </div>
+        <div class="attack-option" id="opt3" onclick="toggleAttack('opt3', 'rate')">
+          <div class="attack-checkbox" id="chk3"></div>
+          <div class="attack-info">
+            <div class="attack-name">Rapid Transactions (Spam)</div>
+            <div class="attack-desc">Floods the ledger with high-frequency micro-transactions to overwhelm approval queues.</div>
+          </div>
+        </div>
+        <div class="attack-option" id="opt4" onclick="toggleAttack('opt4', 'wallet')">
+          <div class="attack-checkbox" id="chk4"></div>
+          <div class="attack-info">
+            <div class="attack-name">Fake Wallet</div>
+            <div class="attack-desc">Injects an unverified wallet address to bypass KYC checks and redirect funds.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="sim-footer">
+      <div class="sim-status-text">Vectors selected: <span id="vectorCount">0</span> · Estimated detection time: <span id="detTime">—</span></div>
+      <button class="btn btn-danger btn-lg" id="launchBtn" onclick="launchAttack()">
+        ⚡ Launch Attack
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ── PAGE 5: HOW IT WORKS ───────────────────────────── -->
+<div class="how-section" id="how">
+  <div class="section-header centered">
+    <span class="section-label">Process</span>
+    <h2 class="section-title">How It Works</h2>
+    <p class="section-sub">Three steps from fund allocation to verified disbursement.</p>
+  </div>
+
+  <div class="how-grid">
+    <div class="how-card">
+      <div class="step-num">1</div>
+      <div class="step-title">Government locks funds in smart contract</div>
+      <p class="step-desc">Ministry allocates budget. Funds are locked in a tamper-proof smart contract on Polygon, accessible only by verified contractors meeting predefined milestones.</p>
+    </div>
+    <div class="how-card">
+      <div class="step-num">2</div>
+      <div class="step-title">Contractor submits proof — documents & images</div>
+      <p class="step-desc">Contractors submit geo-tagged photographs, invoices, and certificates. Each submission is hashed and anchored to the blockchain for permanent immutability.</p>
+    </div>
+    <div class="how-card">
+      <div class="step-num">3</div>
+      <div class="step-title">System verifies or flags fraud automatically</div>
+      <p class="step-desc">AI anomaly detection and multi-signature auditor consensus either releases funds or flags the claim for review — with full public audit trail.</p>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ── PAGE 6: FEATURES ───────────────────────────────── -->
+<div class="features-section" id="features">
+  <div class="section-header">
+    <span class="section-label">Platform</span>
+    <h2 class="section-title">Built on cryptographic<br>infrastructure.</h2>
+    <p class="section-sub">Every component engineered for transparency and zero-trust security.</p>
+  </div>
+
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">🔐</div>
+      <div class="feature-title">Smart Contract Escrow</div>
+      <div class="feature-desc">Funds locked in audited Solidity contracts. Automated release upon milestone verification. No manual disbursement possible.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🤖</div>
+      <div class="feature-title">AI Anomaly Detection</div>
+      <div class="feature-desc">Trained on historical fraud patterns. Real-time flagging of duplicate transactions, inflated amounts, and velocity anomalies.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🌐</div>
+      <div class="feature-title">Public Ledger Explorer</div>
+      <div class="feature-desc">Every transaction publicly visible. Citizens can verify fund movement from allocation to ground-level delivery in real time.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">✍️</div>
+      <div class="feature-title">Multi-signature Approval</div>
+      <div class="feature-desc">Disbursements require consensus from multiple authorized auditors. Single-point-of-failure elimination by design.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📋</div>
+      <div class="feature-title">Immutable Audit Trail</div>
+      <div class="feature-desc">Every action, edit, and approval is permanently recorded. Retroactive modification is cryptographically impossible.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🛡</div>
+      <div class="feature-title">Role-based Access Control</div>
+      <div class="feature-desc">Granular permissions per user role. Citizens, officials, contractors, and auditors each see only what they are authorized to access.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── PAGE 7: ROLES ──────────────────────────────────── -->
+<div style="background: var(--surface);">
+<div class="roles-section" id="roles" style="background: var(--surface);">
+  <div class="section-header centered">
+    <span class="section-label">Access Control</span>
+    <h2 class="section-title">Role-based Access</h2>
+    <p class="section-sub">Four principals. One system. Complete accountability.</p>
+  </div>
+
+  <div class="roles-grid">
+    <div class="role-card">
+      <span class="role-icon">👁</span>
+      <div class="role-name">Citizen</div>
+      <div class="role-desc">View and monitor public projects. Track fund disbursements. Raise red flags on suspicious activity.</div>
+      <span class="role-tag">View Only</span>
+    </div>
+    <div class="role-card">
+      <span class="role-icon">🏛</span>
+      <div class="role-name">Official</div>
+      <div class="role-desc">Create and manage fund allocations. Define milestones. Initiate smart contract deployments.</div>
+      <span class="role-tag">Admin</span>
+    </div>
+    <div class="role-card">
+      <span class="role-icon">🔧</span>
+      <div class="role-name">Contractor</div>
+      <div class="role-desc">Submit proof of work. Upload documents and geo-tagged evidence. Request milestone-based payments.</div>
+      <span class="role-tag">Submit</span>
+    </div>
+    <div class="role-card">
+      <span class="role-icon">✅</span>
+      <div class="role-name">Auditor</div>
+      <div class="role-desc">Verify claims. Approve or reject disbursements. Co-sign multi-signature transactions. Access full logs.</div>
+      <span class="role-tag">Verify</span>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ── PAGE 8: FOOTER ─────────────────────────────────── -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="footer-brand">TrustChain Sentinel</div>
+      <p class="footer-tagline">Cryptographic accountability for public infrastructure. Built for government-grade transparency.</p>
+    </div>
+    <div>
+      <div class="footer-col-title">Governance</div>
+      <ul class="footer-links">
+        <li><a href="#">Smart Contracts</a></li>
+        <li><a href="#">Fund Allocations</a></li>
+        <li><a href="#">Audit Logs</a></li>
+        <li><a href="#">Approvals</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Transparency</div>
+      <ul class="footer-links">
+        <li><a href="#">Public Ledger</a></li>
+        <li><a href="#">Project Tracker</a></li>
+        <li><a href="#">Anomaly Reports</a></li>
+        <li><a href="#">Fraud Archive</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Help</div>
+      <ul class="footer-links">
+        <li><a href="#">Documentation</a></li>
+        <li><a href="#">API Reference</a></li>
+        <li><a href="#">Contact</a></li>
+        <li><a href="#">GitHub</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2026 TrustChain Sentinel · BinaryCrew · PA College of Engineering</div>
+    <div class="footer-meta">Polygon Testnet · v1.0.0-beta</div>
+  </div>
+</footer>
+
+<!-- ── JAVASCRIPT ──────────────────────────────────────── -->
+<script>
+  // Attack state
+  const selected = new Set();
+  const attackMap = { dup: 'opt1', amt: 'opt2', rate: 'opt3', wallet: 'opt4' };
+  const badgeIds = { dup: 'dupBadge', amt: 'amtBadge', rate: 'rateBadge', wallet: 'walletBadge' };
+  let attackLaunched = false;
+
+  function toggleAttack(optId, key) {
+    const opt = document.getElementById(optId);
+    const chk = document.getElementById('chk' + optId.replace('opt', ''));
+    if (selected.has(key)) {
+      selected.delete(key);
+      opt.classList.remove('selected');
+      chk.textContent = '';
+    } else {
+      selected.add(key);
+      opt.classList.add('selected');
+      chk.textContent = '✓';
+    }
+    document.getElementById('vectorCount').textContent = selected.size;
+    document.getElementById('detTime').textContent = selected.size > 0 ? (selected.size * 0.4).toFixed(1) + 's' : '—';
+
+    if (attackLaunched) {
+      resetAttack();
+    }
+  }
+
+  function launchAttack() {
+    if (selected.size === 0) {
+      document.getElementById('simStatusText').textContent = 'SELECT AT LEAST ONE VECTOR';
+      return;
+    }
+
+    attackLaunched = true;
+    document.body.classList.add('attack-active');
+    document.getElementById('simStatusText').textContent = 'ATTACK RUNNING · ' + selected.size + ' vector(s) active';
+    document.getElementById('simIndicator').style.background = '#EF4444';
+    document.getElementById('launchBtn').textContent = '⟳ Reset';
+    document.getElementById('launchBtn').onclick = resetAttack;
+
+    // Update system badge
+    document.getElementById('systemBadge').textContent = '⚠ Threat Detected';
+    document.getElementById('systemBadge').className = 'panel-badge badge-red';
+
+    // Update detection statuses
+    const descriptions = [];
+    if (selected.has('dup')) {
+      setStatus('dupBadge', 'badge-red', '⚠ Duplicate');
+      descriptions.push('Duplicate transaction hash detected on Block #8820.');
+    }
+    if (selected.has('amt')) {
+      setStatus('amtBadge', 'badge-red', '⚠ Inflated');
+      descriptions.push('Amount ₹84,50,000 exceeds approved budget by 340%.');
+    }
+    if (selected.has('rate')) {
+      setStatus('rateBadge', 'badge-yellow', '⚠ High Rate');
+      descriptions.push('Transaction rate spiked to 47.3 tx/min — anomaly threshold breached.');
+    }
+    if (selected.has('wallet')) {
+      setStatus('walletBadge', 'badge-red', '⚠ Unverified');
+      descriptions.push('Wallet 0x4aB3...F91D not registered in KYC registry.');
+    }
+
+    // Show fraud alert
+    const alert = document.getElementById('fraudAlert');
+    document.getElementById('fraudDesc').textContent = descriptions.join(' ') + ' Smart contract disbursement paused pending multi-sig review.';
+    alert.classList.add('visible');
+
+    // Update transaction cards
+    if (selected.has('dup') || selected.has('amt')) {
+      document.getElementById('tx2').classList.add('fraud');
+    }
+    if (selected.has('rate') || selected.has('wallet')) {
+      document.getElementById('tx1').classList.add('suspicious');
+    }
+
+    // Add new spam tx if rate selected
+    if (selected.has('rate')) {
+      addSpamTransactions();
+    }
+
+    // Update pending count
+    document.getElementById('pendingCount').textContent = '31';
+
+    // Scroll to dashboard
+    document.getElementById('simulation').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function setStatus(id, cls, text) {
+    const el = document.getElementById(id);
+    el.className = 'panel-badge ' + cls;
+    el.textContent = text;
+  }
+
+  function addSpamTransactions() {
+    const list = document.getElementById('txList');
+    const spams = [
+      { amt: '₹1,000', from: 'ANON-W1', to: '0xFa91...', time: '14:32:09' },
+      { amt: '₹1,000', from: 'ANON-W1', to: '0xFa91...', time: '14:32:10' },
+      { amt: '₹1,000', from: 'ANON-W1', to: '0xFa91...', time: '14:32:11' },
+    ];
+    spams.forEach((s, i) => {
+      const div = document.createElement('div');
+      div.className = 'tx-card suspicious';
+      div.style.animationDelay = (i * 0.15) + 's';
+      div.innerHTML = `
+        <div class="tx-top">
+          <div class="tx-amount">${s.amt}</div>
+          <div class="tx-time">${s.time} · SPAM</div>
+        </div>
+        <div class="tx-flow">${s.from} <span class="tx-arrow">→</span> ${s.to}</div>
+      `;
+      list.insertBefore(div, list.firstChild);
+    });
+    document.getElementById('txCount').textContent = (3 + spams.length) + ' transactions';
+  }
+
+  function resetAttack() {
+    attackLaunched = false;
+    document.body.classList.remove('attack-active');
+    document.getElementById('simStatusText').textContent = 'STANDBY · ' + selected.size + ' vectors loaded';
+    document.getElementById('simIndicator').style.background = '';
+    document.getElementById('launchBtn').textContent = '⚡ Launch Attack';
+    document.getElementById('launchBtn').onclick = launchAttack;
+
+    document.getElementById('systemBadge').textContent = 'System Normal';
+    document.getElementById('systemBadge').className = 'panel-badge badge-green';
+    setStatus('dupBadge', 'badge-green', '✓ Clear');
+    setStatus('amtBadge', 'badge-green', '✓ Normal');
+    setStatus('rateBadge', 'badge-green', '✓ Normal');
+    setStatus('walletBadge', 'badge-green', '✓ Verified');
+
+    document.getElementById('fraudAlert').classList.remove('visible');
+    document.getElementById('tx1').className = 'tx-card';
+    document.getElementById('tx2').className = 'tx-card';
+    document.getElementById('pendingCount').textContent = '18';
+
+    // Remove spam cards
+    const list = document.getElementById('txList');
+    while (list.children.length > 3) list.removeChild(list.firstChild);
+    document.getElementById('txCount').textContent = '3 transactions';
+  }
+
+  // Live clock-like pending counter animation
+  setInterval(() => {
+    if (!attackLaunched) {
+      const base = 18;
+      document.getElementById('pendingCount').textContent = base + Math.floor(Math.random() * 2);
+    }
+  }, 4000);
+</script>
+</body>
+</html>

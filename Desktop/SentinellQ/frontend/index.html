@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SentinelIQ - Insider Threat Platform</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js for User Risk Map -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Phosphor Icons for modern UI icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+<body>
+    <!-- Animated WebGL Background -->
+    <div id="grainient-bg" style="position:fixed; top:0; left:0; width:100vw; height:100vh; z-index:-1;"></div>
+    
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <i class="ph ph-shield-check logo-icon"></i>
+                <h2>SentinelIQ</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <button class="nav-btn active" data-target="dashboard"><i class="ph ph-squares-four"></i> Dashboard</button>
+                <button class="nav-btn" data-target="incidents"><i class="ph ph-warning-circle"></i> Incidents</button>
+                <button class="nav-btn" data-target="risk-map"><i class="ph ph-map-trifold"></i> User Risk Map</button>
+                <button class="nav-btn" data-target="baselines"><i class="ph ph-chart-line-up"></i> Baseline Engine</button>
+                <button class="nav-btn" data-target="portal"><i class="ph ph-users"></i> Employee Portal</button>
+                <button class="nav-btn" data-target="settings"><i class="ph ph-gear"></i> Settings</button>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="privacy-badge">
+                    <i class="ph ph-lock-key"></i> Privacy-First Mode Active
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top Header -->
+            <header class="top-header">
+                <div class="header-title">
+                    <h1 id="page-title">Dashboard</h1>
+                    <p class="subtitle">Contextual Risk Analysis & Privacy-Preserving Monitoring</p>
+                </div>
+                <div class="header-actions">
+                    <div class="status-indicator">
+                        <span class="pulse"></span> System Active
+                    </div>
+                    <div class="user-profile">
+                        <div class="avatar">SOC</div>
+                        <span>Analyst</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard View -->
+            <section id="dashboard" class="view-section active">
+                <!-- Metrics Cards — all dynamic -->
+                <div class="metrics-grid">
+                    <div class="metric-card glass-card">
+                        <div class="metric-icon alert-high"><i class="ph ph-warning-octagon"></i></div>
+                        <div class="metric-info">
+                            <h3>Critical Alerts</h3>
+                            <div class="metric-value" id="metric-critical">0</div>
+                            <div class="metric-sub" id="metric-critical-sub">loading...</div>
+                        </div>
+                    </div>
+                    <div class="metric-card glass-card">
+                        <div class="metric-icon alert-medium"><i class="ph ph-warning-circle"></i></div>
+                        <div class="metric-info">
+                            <h3>Medium Risk</h3>
+                            <div class="metric-value" id="metric-medium">0</div>
+                            <div class="metric-sub" id="metric-medium-sub">loading...</div>
+                        </div>
+                    </div>
+                    <div class="metric-card glass-card">
+                        <div class="metric-icon positive"><i class="ph ph-check-circle"></i></div>
+                        <div class="metric-info">
+                            <h3>Resolved</h3>
+                            <div class="metric-value" id="metric-closed">0</div>
+                            <div class="metric-sub" id="metric-closed-sub">closed incidents</div>
+                        </div>
+                    </div>
+                    <div class="metric-card glass-card">
+                        <div class="metric-icon" style="background:rgba(46,106,246,0.15);color:#2e6af6;"><i class="ph ph-users"></i></div>
+                        <div class="metric-info">
+                            <h3>Under Watch</h3>
+                            <div class="metric-value" id="metric-open">0</div>
+                            <div class="metric-sub" id="metric-open-sub">active cases</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <!-- Prioritized Alert Queue -->
+                    <div class="glass-card panel alert-queue-panel">
+                        <div class="panel-header">
+                            <h2>Prioritized Alert Queue</h2>
+                            <div style="display:flex;gap:10px;align-items:center;">
+                                <select id="dash-filter-severity" style="background:rgba(10,22,55,0.7);border:1px solid rgba(245,197,66,0.25);color:#f0f4ff;padding:6px 10px;border-radius:8px;font-size:0.82rem;cursor:pointer;outline:none;">
+                                    <option value="all">All Severities</option>
+                                    <option value="High">High</option>
+                                    <option value="Medium">Medium</option>
+                                    <option value="Low">Low</option>
+                                </select>
+                                <select id="dash-filter-status" style="background:rgba(10,22,55,0.7);border:1px solid rgba(245,197,66,0.25);color:#f0f4ff;padding:6px 10px;border-radius:8px;font-size:0.82rem;cursor:pointer;outline:none;">
+                                    <option value="all">All Statuses</option>
+                                    <option value="Open">Open</option>
+                                    <option value="Under Review">Under Review</option>
+                                    <option value="Escalated">Escalated</option>
+                                    <option value="Closed">Closed</option>
+                                </select>
+                                <button class="btn-secondary btn-small" id="dash-filter-clear" style="white-space:nowrap;"><i class="ph ph-x"></i> Clear</button>
+                            </div>
+                        </div>
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Entity ID</th>
+                                        <th>Role Context</th>
+                                        <th>Risk Score</th>
+                                        <th>Severity</th>
+                                        <th>Signals</th>
+                                        <th>Last Seen</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="alert-table-body">
+                                    <tr><td colspan="7" class="text-center">Loading alerts...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Side Panels -->
+                    <div class="side-panels">
+                        <!-- Signal Breakdown Chart -->
+                        <div class="glass-card panel signal-breakdown">
+                            <div class="panel-header">
+                                <h2>Signal Breakdown</h2>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="signalChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Live Activity Feed — fully dynamic -->
+                        <div class="glass-card panel" style="padding:20px;">
+                            <div class="panel-header" style="margin-bottom:14px;">
+                                <h2><i class="ph ph-activity" style="color:var(--accent-gold);margin-right:6px;"></i>Live Activity</h2>
+                                <span id="live-feed-count" style="font-size:0.78rem;color:var(--text-secondary);">0 events</span>
+                            </div>
+                            <ul id="live-feed-list" style="list-style:none;display:flex;flex-direction:column;gap:8px;max-height:200px;overflow-y:auto;"></ul>
+                        </div>
+
+                        <!-- Department Risk Summary — dynamic -->
+                        <div class="glass-card panel" style="padding:20px;">
+                            <div class="panel-header" style="margin-bottom:14px;">
+                                <h2>Dept. Risk Overview</h2>
+                            </div>
+                            <div id="dept-risk-summary"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Incidents View -->
+            <section id="incidents" class="view-section hidden">
+                <!-- Incidents Stats Bar -->
+                <div class="incidents-stats-bar">
+                    <div class="inc-stat inc-stat-high">
+                        <i class="ph ph-warning-octagon"></i>
+                        <div><span id="inc-count-high">0</span><label>Critical</label></div>
+                    </div>
+                    <div class="inc-stat inc-stat-medium">
+                        <i class="ph ph-warning-circle"></i>
+                        <div><span id="inc-count-medium">0</span><label>Medium</label></div>
+                    </div>
+                    <div class="inc-stat inc-stat-low">
+                        <i class="ph ph-shield-check"></i>
+                        <div><span id="inc-count-low">0</span><label>Low</label></div>
+                    </div>
+                    <div class="inc-stat inc-stat-open">
+                        <i class="ph ph-folder-open"></i>
+                        <div><span id="inc-count-open">0</span><label>Open</label></div>
+                    </div>
+                    <div class="inc-stat inc-stat-closed">
+                        <i class="ph ph-check-circle"></i>
+                        <div><span id="inc-count-closed">0</span><label>Closed</label></div>
+                    </div>
+                </div>
+
+                <!-- Filter Bar -->
+                <div class="glass-card incidents-filter-bar">
+                    <div class="filter-left">
+                        <div class="search-box">
+                            <i class="ph ph-magnifying-glass"></i>
+                            <input type="text" id="inc-search" placeholder="Search incidents, IDs, analysts…">
+                        </div>
+                    </div>
+                    <div class="filter-right">
+                        <select id="inc-filter-severity" class="filter-select">
+                            <option value="all">All Severities</option>
+                            <option value="High">High</option>
+                            <option value="Medium">Medium</option>
+                            <option value="Low">Low</option>
+                        </select>
+                        <select id="inc-filter-status" class="filter-select">
+                            <option value="all">All Statuses</option>
+                            <option value="Open">Open</option>
+                            <option value="Under Review">Under Review</option>
+                            <option value="Escalated">Escalated</option>
+                            <option value="Closed">Closed</option>
+                        </select>
+                        <button class="btn-primary btn-small" id="inc-export-btn">
+                            <i class="ph ph-export"></i> Export
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Incident Cards Grid -->
+                <div id="incidents-grid" class="incidents-grid">
+                    <!-- Populated by JS -->
+                </div>
+            </section>
+
+            <section id="risk-map" class="view-section hidden">
+                <div class="glass-card panel">
+                    <div class="panel-header">
+                        <h2>Department Risk Map</h2>
+                        <div class="rt-indicator"><span class="pulse"></span> Live</div>
+                    </div>
+                    <div class="chart-container large">
+                        <canvas id="riskMapChart"></canvas>
+                    </div>
+                </div>
+                <div id="dept-risk-cards" class="dept-risk-grid"></div>
+            </section>
+
+            <section id="baselines" class="view-section hidden">
+                <div id="baseline-summary" class="bl-summary-bar"></div>
+                <div id="baseline-spotlight"></div>
+
+                <!-- Threshold Legend -->
+                <div class="glass-card panel" style="margin-bottom:20px;">
+                    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                        <span style="font-size:0.78rem;color:#64748b;text-transform:uppercase;letter-spacing:1px;font-weight:600;">Scoring Thresholds:</span>
+                        <span style="font-size:0.82rem;padding:4px 12px;border-radius:20px;background:rgba(239,68,68,0.1);color:#ef4444;border:1px solid rgba(239,68,68,0.25);">Off-hours Login +10</span>
+                        <span style="font-size:0.82rem;padding:4px 12px;border-radius:20px;background:rgba(245,158,11,0.1);color:#f59e0b;border:1px solid rgba(245,158,11,0.25);">Bulk File Activity +25</span>
+                        <span style="font-size:0.82rem;padding:4px 12px;border-radius:20px;background:rgba(239,68,68,0.1);color:#ef4444;border:1px solid rgba(239,68,68,0.25);">Confidential Access +40</span>
+                        <span style="font-size:0.82rem;padding:4px 12px;border-radius:20px;background:rgba(245,158,11,0.1);color:#f59e0b;border:1px solid rgba(245,158,11,0.25);">Failed Logins +15</span>
+                        <span style="font-size:0.82rem;padding:4px 12px;border-radius:20px;background:rgba(139,92,246,0.1);color:#a78bfa;border:1px solid rgba(139,92,246,0.25);">Privilege Escalation +30</span>
+                        <span style="font-size:0.82rem;padding:4px 12px;border-radius:20px;background:rgba(99,102,241,0.1);color:#818cf8;border:1px solid rgba(99,102,241,0.25);">Decay −5 / 30s</span>
+                    </div>
+                </div>
+
+                <div class="glass-card panel">
+                    <div class="panel-header">
+                        <h2>Role-Aware Baseline Engine</h2>
+                        <div class="rt-indicator"><span class="pulse"></span> Live</div>
+                    </div>
+                    <p style="color:var(--text-secondary);font-size:0.9rem;margin-bottom:20px;">Each employee is compared against their department median. The white marker on each bar shows the department average. Trend arrows show score direction since last update.</p>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Employee ID</th>
+                                    <th>Role</th>
+                                    <th>Department</th>
+                                    <th>Risk Score</th>
+                                    <th>Dept Avg</th>
+                                    <th>Deviation</th>
+                                    <th>Severity</th>
+                                    <th>Signals</th>
+                                </tr>
+                            </thead>
+                            <tbody id="baseline-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="portal" class="view-section hidden">
+                <div id="portal-active-banner" class="glass-card portal-banner"></div>
+
+                <div class="glass-card panel">
+                    <h2>Anonymization Pipeline</h2>
+                    <p style="color:var(--text-secondary);font-size:0.9rem;margin-bottom:24px">How SentinelIQ protects employee identity while enabling threat detection.</p>
+                    <div id="portal-pipeline" class="pipeline-track"></div>
+                </div>
+
+                <div class="glass-card panel">
+                    <h2>Identity Reveal Approval Workflow</h2>
+                    <p style="color:var(--text-secondary);font-size:0.9rem;margin-bottom:20px">Active investigations requiring dual-approval before identity can be disclosed.</p>
+                    <div id="portal-reveal-workflow" class="reveal-workflow"></div>
+                </div>
+
+                <div class="glass-card panel">
+                    <div class="split-lists">
+                        <div class="list-box">
+                            <h4><i class="ph ph-eye" style="color:var(--alert-medium)"></i> What is Monitored</h4>
+                            <ul>
+                                <li>Data access patterns &amp; volume</li>
+                                <li>Authentication anomalies</li>
+                                <li>Large data transfers</li>
+                                <li>External device usage (USB)</li>
+                                <li>Network location anomalies</li>
+                                <li>API call patterns</li>
+                            </ul>
+                        </div>
+                        <div class="list-box">
+                            <h4><i class="ph ph-eye-slash" style="color:var(--alert-low)"></i> What is NOT Monitored</h4>
+                            <ul>
+                                <li>Keystrokes or typing patterns</li>
+                                <li>Screen recording or screenshots</li>
+                                <li>Personal browsing history</li>
+                                <li>Private communications</li>
+                                <li>Email content</li>
+                                <li>Camera or microphone</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="settings" class="view-section hidden">
+                <div class="glass-card panel" style="max-width: 800px; margin: 0 auto;">
+                    <div class="panel-header" style="margin-bottom: 24px; border-bottom: 1px solid var(--glass-border); padding-bottom: 16px;">
+                        <h2><i class="ph ph-gear"></i> System Settings</h2>
+                        <div class="rt-indicator"><span class="pulse" style="background:#10b981"></span> System Online</div>
+                    </div>
+                    
+                    <form id="settings-form" class="settings-form" style="display:flex; flex-direction:column; gap: 24px;">
+                        <!-- AI & Analytics Engine -->
+                        <div style="background:rgba(0,0,0,0.15); padding:20px; border-radius:10px; border:1px solid var(--glass-border);">
+                            <h3 style="font-size:1.1rem; color:#e2e8f0; margin-bottom:16px; display:flex; align-items:center; gap:8px;">
+                                <i class="ph ph-brain" style="color:#a78bfa"></i> AI & Analytics Engine
+                            </h3>
+                            <div class="form-group" style="margin-bottom:16px;">
+                                <label style="color:#94a3b8; font-size:0.9rem; margin-bottom:8px; display:block;">Groq API Key (Llama 3.3 Integration)</label>
+                                <div style="display:flex; gap:10px;">
+                                    <input type="password" value="gsk_***************************************" style="flex:1; background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.1); color:#e2e8f0; padding:10px 12px; border-radius:6px; font-family:monospace;" disabled>
+                                    <button type="button" class="btn-secondary" onclick="showToast('API connection to Groq Llama 3.3 is healthy.')" style="white-space:nowrap;">Test Connection</button>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label style="color:#94a3b8; font-size:0.9rem; margin-bottom:8px; display:block;">Risk Threshold for Auto-Escalation</label>
+                                <div style="display:flex; align-items:center; gap:16px;">
+                                    <input type="range" id="risk-slider" min="50" max="100" value="85" style="flex:1; accent-color:#ef4444;">
+                                    <span id="risk-val" style="background:rgba(239,68,68,0.1); color:#ef4444; border:1px solid rgba(239,68,68,0.25); padding:4px 12px; border-radius:20px; font-weight:700;">85</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Data & Privacy -->
+                        <div style="background:rgba(0,0,0,0.15); padding:20px; border-radius:10px; border:1px solid var(--glass-border);">
+                            <h3 style="font-size:1.1rem; color:#e2e8f0; margin-bottom:16px; display:flex; align-items:center; gap:8px;">
+                                <i class="ph ph-shield-check" style="color:#10b981"></i> Data & Privacy Compliance
+                            </h3>
+                            <div class="form-group" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                                <div>
+                                    <label style="color:#e2e8f0; font-size:0.95rem;">Dual-Approval Identity Reveal</label>
+                                    <small style="display:block; color:#64748b; margin-top:4px;">Require HR + CISO sign-off before unmasking employee IDs (GDPR)</small>
+                                </div>
+                                <label class="switch">
+                                  <input type="checkbox" checked>
+                                  <span class="slider round"></span>
+                                </label>
+                            </div>
+                            <div class="form-group" style="display:flex; justify-content:space-between; align-items:center;">
+                                <div>
+                                    <label style="color:#e2e8f0; font-size:0.95rem;">Data Retention Policy</label>
+                                    <small style="display:block; color:#64748b; margin-top:4px;">Auto-delete benign telemetry logs after 30 days</small>
+                                </div>
+                                <select style="background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.1); color:#e2e8f0; padding:8px 12px; border-radius:6px; cursor:pointer;">
+                                    <option>7 Days</option>
+                                    <option selected>30 Days</option>
+                                    <option>90 Days</option>
+                                    <option>Indefinite (Legal Hold)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Demo Controls -->
+                        <div style="background:rgba(0,0,0,0.15); padding:20px; border-radius:10px; border:1px solid var(--glass-border); border-left:3px solid #3b82f6;">
+                            <h3 style="font-size:1.1rem; color:#e2e8f0; margin-bottom:16px; display:flex; align-items:center; gap:8px;">
+                                <i class="ph ph-flask" style="color:#3b82f6"></i> Demo Environment Controls
+                            </h3>
+                            <div class="form-group" style="display:flex; justify-content:space-between; align-items:center;">
+                                <div>
+                                    <label style="color:#e2e8f0; font-size:0.95rem;">Background Simulation</label>
+                                    <small style="display:block; color:#64748b; margin-top:4px;">Generate random benign events to keep dashboard active</small>
+                                </div>
+                                <label class="switch">
+                                  <input type="checkbox" id="sim-toggle" checked>
+                                  <span class="slider round"></span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div style="display:flex; justify-content:flex-end; gap:16px; margin-top:10px;">
+                            <button type="button" class="btn-secondary" onclick="document.getElementById('settings-form').reset(); showToast('Settings reverted.')">Cancel</button>
+                            <button type="button" class="btn-primary" id="save-settings-btn" style="min-width:140px;">
+                                <i class="ph ph-floppy-disk"></i> Save Configuration
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Incident Investigation Modal -->
+    <div id="investigation-modal" class="modal-overlay hidden">
+        <div class="modal-content modal-wide">
+            <div class="modal-header">
+                <div class="modal-header-left">
+                    <div class="modal-incident-id" id="modal-inc-id">INC-0000</div>
+                    <div>
+                        <h2 id="modal-title">Incident Investigation</h2>
+                        <div class="modal-meta" id="modal-meta"></div>
+                    </div>
+                </div>
+                <div class="modal-header-right">
+                    <span class="badge" id="modal-severity-badge"></span>
+                    <button class="close-modal btn-icon"><i class="ph ph-x"></i></button>
+                </div>
+            </div>
+
+            <!-- Risk Score Banner -->
+            <div class="risk-banner" id="modal-risk-banner">
+                <div class="risk-score-display">
+                    <div class="risk-ring" id="modal-risk-ring">
+                        <svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" class="ring-bg"/><circle cx="40" cy="40" r="34" class="ring-fill" id="modal-ring-fill"/></svg>
+                        <span id="modal-risk-num">0</span>
+                    </div>
+                    <div class="risk-label">Risk Score</div>
+                </div>
+                <div class="risk-breakdown" id="modal-risk-breakdown"></div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="modal-tabs">
+                <button class="modal-tab active" data-tab="timeline"><i class="ph ph-clock-countdown"></i> Timeline</button>
+                <button class="modal-tab" data-tab="signals"><i class="ph ph-brain"></i> Behavioral Analysis</button>
+                <button class="modal-tab" data-tab="peer"><i class="ph ph-users-three"></i> Peer Analysis</button>
+                <button class="modal-tab" data-tab="device"><i class="ph ph-device-mobile"></i> Device & Location</button>
+                <button class="modal-tab" data-tab="notes"><i class="ph ph-notepad"></i> Notes</button>
+                <button class="modal-tab" data-tab="audit"><i class="ph ph-list-checks"></i> Audit Log</button>
+            </div>
+
+            <div class="modal-body" id="modal-details">
+                <!-- Tab panels injected by JS -->
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn-danger" id="modal-escalate-btn"><i class="ph ph-arrow-up-right"></i> Escalate</button>
+                <button class="btn-warning" id="modal-reveal-btn"><i class="ph ph-eye-slash"></i> Reveal Identity</button>
+                <button class="btn-secondary btn-small" id="modal-download-btn"><i class="ph ph-download-simple"></i> Download Report</button>
+                <button class="btn-secondary close-modal">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- HR/Legal Approval Modal -->
+    <div id="hr-review-modal" class="modal-overlay hidden">
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="modal-header">
+                <div>
+                    <h2 id="hr-modal-title">Identity Reveal Approval</h2>
+                    <div class="modal-meta" id="hr-modal-meta">Reviewing Disclosure Request</div>
+                </div>
+                <button class="close-hr-modal btn-icon"><i class="ph ph-x"></i></button>
+            </div>
+            <div class="modal-body" style="padding: 24px;">
+                <p style="color:var(--text-secondary); margin-bottom:16px;">The Security Lead has requested to deanonymize this employee. Please review the behavioral context before providing <span id="hr-modal-role-label">HR</span> approval.</p>
+                
+                <div style="background:rgba(0,0,0,0.15); border:1px solid var(--glass-border); border-radius:8px; padding:16px; margin-bottom:20px;">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
+                        <span style="color:#94a3b8; font-size:0.85rem;">Target Entity:</span>
+                        <strong id="hr-modal-emp">EMP-XXXX</strong>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
+                        <span style="color:#94a3b8; font-size:0.85rem;">Risk Score:</span>
+                        <span class="badge" id="hr-modal-risk"></span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between;">
+                        <span style="color:#94a3b8; font-size:0.85rem;">Primary Signal:</span>
+                        <span id="hr-modal-signal" style="color:#f0f4ff; font-weight:500;"></span>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom:0;">
+                    <label>Justification / Notes</label>
+                    <textarea id="hr-modal-notes" rows="3" placeholder="Enter reason for approval or rejection..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-danger" id="hr-modal-reject-btn"><i class="ph ph-x-circle"></i> Reject Request</button>
+                <button class="btn-primary" id="hr-modal-approve-btn"><i class="ph ph-check-circle"></i> Approve Reveal</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="store.js"></script>
+    <script src="live_monitor.js"></script>
+    <script src="incidents.js"></script>
+    <script src="riskmap.js"></script>
+    <script src="baselines.js"></script>
+    <script src="portal.js"></script>
+    <script src="settings.js"></script>
+    <script src="grainient.js"></script>
+    <script src="app.js"></script>
+    
+    <!-- Initialize Animated Background -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (window.initGrainient) {
+                window.initGrainient('grainient-bg');
+            }
+        });
+    </script>
+</body>
+</html>
